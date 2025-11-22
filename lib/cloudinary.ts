@@ -34,8 +34,13 @@ export async function uploadImage(file: File | Buffer, folder: string = 'portfol
     throw new Error('CLOUDINARY_API_SECRET is empty. Please check your .env.local file.');
   }
 
-  const buffer = file instanceof File ? await file.arrayBuffer() : file;
-  const bytes = Buffer.from(buffer);
+  let bytes: Buffer;
+  if (file instanceof File) {
+    const arrayBuffer = await file.arrayBuffer();
+    bytes = Buffer.from(arrayBuffer);
+  } else {
+    bytes = file instanceof Buffer ? file : Buffer.from(file);
+  }
 
   return new Promise((resolve, reject) => {
     const uploadStream = cloudinary.uploader.upload_stream(
